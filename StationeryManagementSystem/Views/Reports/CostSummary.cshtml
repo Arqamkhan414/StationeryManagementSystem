@@ -1,0 +1,106 @@
+@model StationeryManagementSystem.Models.ViewModels.CostSummaryViewModel
+
+@{
+    ViewData["Title"] = "Cost Summary Report";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Cost Summary Report</h2>
+            <p class="text-muted">Total cost analysis and statistics</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Dashboard", "Reports")" class="btn btn-secondary">Back to Reports</a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Cost Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted small">Total Cost</label>
+                        <h4 class="text-primary">@Model.TotalCost.ToString("N2")</h4>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small">Total Quantity Approved</label>
+                        <h4 class="text-success">@Model.TotalQuantity units</h4>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small">Average Cost Per Item</label>
+                        <h4 class="text-info">@Model.AverageCostPerItem.ToString("N2")</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Request Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted small">Total Approved Requests</label>
+                        <h4 class="text-success">@Model.TotalApprovedRequests</h4>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small">Total Unique Items</label>
+                        <h4 class="text-warning">@Model.TotalItems</h4>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small">Report Generated</label>
+                        <p class="text-secondary">@Model.GeneratedDate.ToString("g")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Financial Overview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <tr>
+                                <td><strong>Total Cost Incurred</strong></td>
+                                <td class="text-end"><span class="badge bg-primary">@Model.TotalCost.ToString("N2")</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Number of Items Purchased</strong></td>
+                                <td class="text-end"><span class="badge bg-success">@Model.TotalItems</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total Units Approved</strong></td>
+                                <td class="text-end"><span class="badge bg-warning">@Model.TotalQuantity</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Number of Approved Requests</strong></td>
+                                <td class="text-end"><span class="badge bg-info">@Model.TotalApprovedRequests</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Average Cost Per Item Type</strong></td>
+                                <td class="text-end"><span class="badge bg-secondary">@Model.AverageCostPerItem.ToString("N2")</span></td>
+                            </tr>
+                            @if (Model.TotalQuantity > 0)
+                            {
+                                <tr>
+                                    <td><strong>Average Cost Per Unit</strong></td>
+                                    <td class="text-end"><span class="badge bg-secondary">@((Model.TotalCost / Model.TotalQuantity))</span></td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

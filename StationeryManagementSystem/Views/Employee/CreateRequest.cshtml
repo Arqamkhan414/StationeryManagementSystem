@@ -1,0 +1,209 @@
+@model StationeryManagementSystem.Models.ViewModels.NewStationeryRequestViewModel
+
+@{
+    ViewData["Title"] = "Create Stationery Request";
+    var items = ViewBag.Items as List<StationeryManagementSystem.Models.StationeryItem> ?? new();
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="h2">Create Stationery Request</h1>
+            <p class="text-muted">Request stationery items with automatic spending limit validation</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Requests", "Employee")" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="CreateRequest" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="stat-card">
+                    <h5 class="mb-4">Request Details</h5>
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>Please fix the following errors:</strong>
+                            <ul class="mb-0 mt-2">
+                                @foreach (var modelState in ViewData.ModelState.Values)
+                                {
+                                    @foreach (var error in modelState.Errors)
+                                    {
+                                        <li>@error.ErrorMessage</li>
+                                    }
+                                }
+                            </ul>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (Model.ExceedsThreshold)
+                    {
+                        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Request Exceeds Spending Limit!</strong>
+                            <p class="mb-2 mt-2">
+                                Your request total of <strong>@Model.CalculatedTotal:N2</strong> exceeds your role's 
+                                spending limit of <strong>@Model.RoleThreshold:N2</strong>.
+                            </p>
+                            <p class="mb-0">Please reduce the quantity and try again, or contact your manager for approval.</p>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="ItemId" class="form-label"></label>
+                        <select asp-for="ItemId" class="form-select" onchange="updatePrice()">
+                            <option value="">-- Select an Item --</option>
+                            @foreach (var item in items)
+                            {
+                                <option value="@item.ItemId" data-price="@item.UnitPrice" data-stock="@item.AvailableQuantity">
+                                    @item.ItemName (@item.Category) - @item.UnitPrice?.ToString("N2") (Stock: @item.AvailableQuantity)
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="ItemId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Quantity" class="form-label"></label>
+                        <input asp-for="Quantity" type="number" class="form-control" min="1" max="10000" 
+                               placeholder="Enter quantity" onchange="calculateTotal()" />
+                        <span asp-validation-for="Quantity" class="text-danger small"></span>
+                        <small class="text-muted d-block mt-1">
+                            Available: <span id="availableQty">0</span> units
+                        </small>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="FromDate" class="form-label"></label>
+                                <input asp-for="FromDate" type="date" class="form-control" />
+                                <span asp-validation-for="FromDate" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="ToDate" class="form-label"></label>
+                                <input asp-for="ToDate" type="date" class="form-control" />
+                                <span asp-validation-for="ToDate" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i> Submit Request
+                        </button>
+                        <a href="@Url.Action("Requests", "Employee")" class="btn btn-secondary ms-2">
+                            Cancel
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <h5 class="mb-3">Request Summary</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Selected Item</label>
+                        <p class="h6 mb-0" id="selectedItem">-</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Unit Price</label>
+                        <p class="h6 mb-0" id="itemPrice">0.00</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Request Quantity</label>
+                        <p class="h6 mb-0" id="requestQty">0 units</p>
+                    </div>
+
+                    <hr />
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">Total Cost</label>
+                        <p class="h5 text-primary mb-0" id="totalCost">0.00</p>
+                    </div>
+
+
+                    <div class="alert alert-info mt-3" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <small>
+                            <strong>Note:</strong> Your request is automatically validated against your role's 
+                            spending limit. Requests exceeding the limit will be blocked.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const items = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(items));
+        let selectedItem = null;
+
+        function updatePrice() {
+            const select = document.getElementById('ItemId');
+            const selectedOption = select.options[select.selectedIndex];
+            
+            if (selectedOption.value === '') {
+                document.getElementById('selectedItem').textContent = '-';
+                document.getElementById('itemPrice').textContent = '?0.00';
+                document.getElementById('availableQty').textContent = '0';
+                document.getElementById('spendingLimit').textContent = '-';
+                calculateTotal();
+                return;
+            }
+
+            const price = parseFloat(selectedOption.dataset.price) || 0;
+            const stock = parseInt(selectedOption.dataset.stock) || 0;
+            const itemName = selectedOption.textContent.split('(')[0].trim();
+
+            selectedItem = {
+                name: itemName,
+                price: price,
+                stock: stock
+            };
+
+            document.getElementById('selectedItem').textContent = itemName;
+            document.getElementById('itemPrice').textContent = '' + price.toFixed(2);
+            document.getElementById('availableQty').textContent = stock;
+
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const quantity = parseInt(document.getElementById('Quantity').value) || 0;
+            
+            if (selectedItem && selectedItem.price > 0) {
+                const total = selectedItem.price * quantity;
+                document.getElementById('totalCost').textContent = '' + total.toFixed(2);
+                document.getElementById('requestQty').textContent = quantity + ' unit(s)';
+            } else {
+                document.getElementById('totalCost').textContent = '?0.00';
+                document.getElementById('requestQty').textContent = '0 units';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const select = document.getElementById('ItemId');
+            if (select.value) {
+                updatePrice();
+            }
+        });
+    </script>
+}

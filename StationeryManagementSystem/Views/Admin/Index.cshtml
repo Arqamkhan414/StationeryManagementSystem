@@ -1,0 +1,164 @@
+@model StationeryManagementSystem.Models.ViewModels.DashboardStatisticsViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="h2 mb-1">Dashboard</h1>
+            <p class="text-muted">Welcome back, @(Context.Session.GetString("Name") ?? "Admin")</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-primary" onclick="location.reload();">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row">
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-card-icon primary">
+                    <i class="fas fa-users"></i>
+                </div>
+                <p class="stat-card-label">Total Users</p>
+                <p class="stat-card-value">@Model.TotalUsers</p>
+                <p class="stat-card-change positive">
+                    <i class="fas fa-arrow-up"></i> Active system
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-card-icon warning">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <p class="stat-card-label">Pending Requests</p>
+                <p class="stat-card-value">@Model.PendingRequests</p>
+                <p class="stat-card-change">
+                    <i class="fas fa-clock"></i> Awaiting approval
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-card-icon success">
+                    <i class="fas fa-cube"></i>
+                </div>
+                <p class="stat-card-label">Stationery Items</p>
+                <p class="stat-card-value">@Model.StationeryItems</p>
+                <p class="stat-card-change">
+                    <i class="fas fa-check-circle"></i> All active
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-card-icon primary">
+                    <i class="fas fa-list"></i>
+                </div>
+                <p class="stat-card-label">Total Requests</p>
+                <p class="stat-card-value">@Model.TotalRequests</p>
+                <p class="stat-card-change">
+                    <i class="fas fa-chart-line"></i> System total
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    @* <div class="stat-card">
+        <h5 class="mb-3">Request Trends</h5>
+        <canvas id="requestTrendChart" height="80"></canvas>
+    </div> *@
+    @* <h5 class="mb-3">Request Status</h5>
+    <canvas id="requestStatusChart" height="80"></canvas> *@
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="stat-card">
+                <h5 class="mb-3">Quick Actions</h5>
+                <div class="d-grid gap-2 d-sm-flex">
+                    <a href="@Url.Action("CreateUser", "Admin")" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Add New User
+                    </a>
+                    <a href="@Url.Action("CreateItem", "Admin")" class="btn btn-success">
+                        <i class="fas fa-box-open"></i> Add Stationery Item
+                    </a>
+                    <a href="@Url.Action("Requests", "Admin")" class="btn btn-warning">
+                        <i class="fas fa-inbox"></i> View Pending Requests
+                    </a>
+                    <a href="@Url.Action("Dashboard", "Reports")" class="btn btn-info">
+                        <i class="fas fa-chart-bar"></i> View Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Request Trend Chart
+            const trendCtx = document.getElementById('requestTrendChart');
+            if (trendCtx) {
+                new Chart(trendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                        datasets: [{
+                            label: 'Requests',
+                            data: [@Model.TotalRequests, Math.floor(@Model.TotalRequests * 0.8), Math.floor(@Model.TotalRequests * 0.9), @Model.TotalRequests],
+                            borderColor: '#4361ee',
+                            backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                            tension: 0.3,
+                            fill: true,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#4361ee'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            // Request Status Chart
+            const statusCtx = document.getElementById('requestStatusChart');
+            if (statusCtx) {
+                new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Pending', 'Approved', 'Rejected'],
+                        datasets: [{
+                            data: [@Model.PendingRequests, Math.floor(@Model.TotalRequests * 0.6), Math.floor(@Model.TotalRequests * 0.2)],
+                            backgroundColor: ['#f8961e', '#4cc9f0', '#f72585']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}

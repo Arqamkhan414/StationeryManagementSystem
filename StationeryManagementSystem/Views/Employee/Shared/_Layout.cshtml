@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Stationery Management System</title>
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <meta name="cache-control" content="no-cache, no-store, must-revalidate" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin-layout">
+    <div class="wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <a href="@Url.Action("Dashboard", "Employee")" class="brand-link">
+                    <i class="fas fa-boxes"></i>
+                    <span class="brand-text">SMS</span>
+                </a>
+                <button class="sidebar-toggle d-lg-none" id="sidebarToggle">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="@Url.Action("Dashboard", "Employee")" class="nav-link">
+                            <i class="fas fa-chart-line"></i>
+                            <span class="nav-label">Dashboard</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="@Url.Action("Requests", "Employee")" class="nav-link">
+                            <i class="fas fa-inbox"></i>
+                            <span class="nav-label">My Requests</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="@Url.Action("CreateRequest", "Employee")" class="nav-link">
+                            <i class="fas fa-plus-circle"></i>
+                            <span class="nav-label">Create Request</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="@Url.Action("Items", "Employee")" class="nav-link">
+                            <i class="fas fa-cube"></i>
+                            <span class="nav-label">Stationery Availability</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-divider"></li>
+
+                    <li class="nav-item">
+                        <a href="@Url.Action("ManageProfile", "Employee")" class="nav-link">
+                            <i class="fas fa-user"></i>
+                            <span class="nav-label">My Profile</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="user-details">
+                        <p class="user-name">@(Context.Session.GetString("Name") ?? "Employee")</p>
+                        <p class="user-role">@(Context.Session.GetString("Role") ?? "Employee")</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="topbar-toggle d-lg-none" id="topbarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="breadcrumb-wrapper">
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0" id="breadcrumb">
+                                <li class="breadcrumb-item"><a href="@Url.Action("Dashboard", "Employee")">Home</a></li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <!-- Notifications -->
+                    <div class="topbar-item">
+                        <button class="btn btn-icon btn-hover" id="notificationsBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge badge-danger" id="notificationBadge" style="display: none;">0</span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end dropdown-menu-lg" id="notificationsDropdown" style="min-width: 350px;">
+                            <div class="dropdown-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">Notifications</h6>
+                                <button class="btn btn-sm btn-link" id="markAllRead" onclick="markAllNotificationsAsRead()">Mark all as read</button>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <div id="notificationsList" style="max-height: 400px; overflow-y: auto;">
+                                <div class="p-3 text-center text-muted">
+                                    <i class="fas fa-inbox"></i> No notifications
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="topbar-item">
+                        <button class="btn btn-icon btn-hover" data-bs-toggle="dropdown" aria-expanded="false" title="Account">
+                            <i class="fas fa-user-circle"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <h6 class="dropdown-header">@(Context.Session.GetString("Name") ?? "User")</h6>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="@Url.Action("ManageProfile", "Employee")">
+                                <i class="fas fa-user"></i> My Profile
+                            </a>
+                            <a class="dropdown-item" href="@Url.Action("ChangePassword", "Employee")">
+                                <i class="fas fa-key"></i> Change Password
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <form method="post" action="@Url.Action("Logout", "Account")" style="display: inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="container-fluid mt-3">
+                @if (!string.IsNullOrEmpty(TempData["Success"] as string))
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle"></i> @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(TempData["Error"] as string))
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(TempData["Warning"] as string))
+                {
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle"></i> @TempData["Warning"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+            </div>
+
+            <div class="page-content">
+                @RenderBody()
+            </div>
+
+            <footer class="page-footer">
+                <div class="container-fluid">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <p class="mb-0">&copy; 2026 Stationery Management System. All rights reserved.</p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <p class="mb-0">System Status: <span class="badge bg-success"><i class="fas fa-circle"></i> Online</span></p>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

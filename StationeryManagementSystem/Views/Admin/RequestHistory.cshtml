@@ -1,0 +1,67 @@
+@model List<StationeryManagementSystem.Models.ViewModels.RequestHistoryItemViewModel>
+
+@{
+    ViewData["Title"] = "Request History";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-3">
+        <div class="col-md-8">
+            <h2>Request History</h2>
+            <p class="text-muted">Approved and rejected requests</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("Index", "Admin")" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No request history available.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Employee No</th>
+                        <th>Employee Name</th>
+                        <th>Item Name</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                        <th>Action Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>#@item.RequestId</strong>
+                            </td>
+                            <td>@item.EmployeeNo</td>
+                            <td>@item.EmployeeName</td>
+                            <td>@item.ItemName</td>
+                            <td>@item.QuantityRequested</td>
+                            <td>
+                                <span class="badge bg-@(item.Status == "Approved" ? "success" : "danger")">
+                                    @item.Status
+                                </span>
+                            </td>
+                            <td>
+                                @if (item.ActionDate.HasValue)
+                                {
+                                    <small class="text-muted">@item.ActionDate.Value.ToString("g")</small>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

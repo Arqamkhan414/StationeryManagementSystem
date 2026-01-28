@@ -1,0 +1,143 @@
+@model StationeryManagementSystem.Models.ViewModels.CancellationRequestViewModel
+
+@{
+    ViewData["Title"] = "Request Cancellation";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="h2">Request Cancellation</h1>
+            <p class="text-muted">Request cancellation of approved stationery request</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="@Url.Action("RequestDetail", "Employee", new { id = Model.RequestId })" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="stat-card">
+                <h5 class="mb-4">Cancellation Request Details</h5>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <strong>Please fix the following errors:</strong>
+                        <ul class="mb-0 mt-2">
+                            @foreach (var modelState in ViewData.ModelState.Values)
+                            {
+                                @foreach (var error in modelState.Errors)
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            }
+                        </ul>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <div class="alert alert-info mb-4" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Important:</strong>
+                    <p class="mb-0 mt-2">
+                        Cancelling this approved request will require approval from your manager. 
+                        The request will enter a "Pending Approval" state until your manager reviews and approves the cancellation.
+                    </p>
+                </div>
+
+                <form asp-action="RequestCancellation" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="requestId" value="@Model.RequestId" />
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Request ID</label>
+                        <p class="h6 mb-0">#@Model.RequestId</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Request Status</label>
+                        <p class="h6 mb-0">
+                            <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> @Model.RequestStatus</span>
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Total Amount</label>
+                        <p class="h6 mb-0">?@Model.TotalAmount.ToString("N2")</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Approved Date</label>
+                        <p class="h6 mb-0">@Model.ApprovedAt?.ToString("dd MMM yyyy HH:mm") ?? "N/A"</p>
+                    </div>
+
+                    <hr />
+
+                    <div class="mb-3">
+                        <label asp-for="CancellationReason" class="form-label"></label>
+                        <textarea asp-for="CancellationReason" class="form-control" rows="5" 
+                                  placeholder="Explain why you want to cancel this approved request (minimum 10 characters)"></textarea>
+                        <span asp-validation-for="CancellationReason" class="text-danger small"></span>
+                        <small class="text-muted d-block mt-1">
+                            This reason will be visible to your manager for approval decision.
+                        </small>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-times me-1"></i> Request Cancellation
+                        </button>
+                        <a href="@Url.Action("RequestDetail", "Employee", new { id = Model.RequestId })" class="btn btn-secondary ms-2">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h5 class="mb-3">What Happens Next?</h5>
+                <div class="mb-3">
+                    <p class="text-muted small mb-2">
+                        <strong>Step 1:</strong> Your cancellation request is submitted
+                    </p>
+                    <p class="text-muted small">
+                        The request status changes to "Pending Approval"
+                    </p>
+                </div>
+                <div class="mb-3">
+                    <p class="text-muted small mb-2">
+                        <strong>Step 2:</strong> Manager reviews your reason
+                    </p>
+                    <p class="text-muted small">
+                        Your manager will review the cancellation reason
+                    </p>
+                </div>
+                <div class="mb-3">
+                    <p class="text-muted small mb-2">
+                        <strong>Step 3:</strong> Decision made
+                    </p>
+                    <p class="text-muted small">
+                        If approved, stock is restored. If rejected, request remains approved.
+                    </p>
+                </div>
+
+                <div class="alert alert-warning mt-4" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <small>
+                        <strong>Note:</strong> This action cannot be undone once submitted.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

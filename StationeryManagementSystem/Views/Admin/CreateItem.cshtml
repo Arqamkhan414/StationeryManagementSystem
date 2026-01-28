@@ -1,0 +1,54 @@
+@model StationeryManagementSystem.Models.ViewModels.CreateItemViewModel
+
+@{
+    ViewData["Title"] = "Create Item";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Add New Stationery Item</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="@Url.Action("CreateItem", "Admin")">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label for="itemName" class="form-label">Item Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="itemName" name="itemName" required 
+                                   value="@Model?.ItemName" />
+                            @Html.ValidationMessageFor(m => m.ItemName, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="category" class="form-label">Category</label>
+                            <input type="text" class="form-control" id="category" name="category" 
+                                   placeholder="e.g., Paper, Pens, Markers" value="@Model?.Category" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="availableQuantity" class="form-label">Available Quantity <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="availableQuantity" name="availableQuantity" 
+                                   required min="0" value="@Model?.AvailableQuantity ?? 0" />
+                            @Html.ValidationMessageFor(m => m.AvailableQuantity, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="unitPrice" class="form-label">Unit Price ($)</label>
+                            <input type="number" class="form-control" id="unitPrice" name="unitPrice" 
+                                   step="0.01" min="0" value="@Model?.UnitPrice" />
+                            @Html.ValidationMessageFor(m => m.UnitPrice, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="@Url.Action("Items", "Admin")" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success">Create Item</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

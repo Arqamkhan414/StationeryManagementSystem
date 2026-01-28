@@ -1,0 +1,186 @@
+@model StationeryManagementSystem.Models.ViewModels.RequestDetailViewModel
+
+@{
+    ViewData["Title"] = "Request Details";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="h2">Request #@Model.RequestId</h1>
+            <p class="text-muted">@Model.CreatedAt.ToString("MMMM dd, yyyy HH:mm")</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <span class="badge bg-@(Model.Status == "Pending" ? "warning" : Model.Status == "Approved" ? "success" : Model.Status == "Rejected" ? "danger" : "secondary") fs-6">
+                @if (Model.Status == "Pending")
+                {
+                    <text><i class="fas fa-hourglass-half me-1"></i> PENDING</text>
+                }
+                else if (Model.Status == "Approved")
+                {
+                    <text><i class="fas fa-check-circle me-1"></i> APPROVED</text>
+                }
+                else if (Model.Status == "Rejected")
+                {
+                    <text><i class="fas fa-times-circle me-1"></i> REJECTED</text>
+                }
+                else if (Model.Status == "Cancelled")
+                {
+                    <text><i class="fas fa-stop-circle me-1"></i> CANCELLED</text>
+                }
+                else
+                {
+                    <text><i class="fas fa-info-circle me-1"></i> @Model.Status</text>
+                }
+            </span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="stat-card mb-3">
+                <h5 class="mb-3">Request Items</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Item Name</th>
+                                <th class="text-end">Quantity</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td><strong>@item.ItemName</strong></td>
+                                    <td class="text-end">@item.QuantityRequested unit(s)</td>
+                                    <td class="text-end">@item.UnitPrice?.ToString("N2")</td>
+                                    <td class="text-end">@((item.UnitPrice ?? 0) * item.QuantityRequested)</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="3" class="text-end">Total Amount:</th>
+                                <th class="text-end">@Model.TotalAmount?.ToString("N2")</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            @if (Model.Status == "Rejected" && !string.IsNullOrEmpty(Model.RejectionReason))
+            {
+                <div class="alert alert-danger" role="alert">
+                    <h6 class="alert-heading"><i class="fas fa-times-circle me-2"></i> Rejection Reason</h6>
+                    <p class="mb-0">@Model.RejectionReason</p>
+                </div>
+            }
+
+            @if (Model.Status == "Withdrawn" && Model.WithdrawnAt.HasValue)
+            {
+                <div class="alert alert-secondary" role="alert">
+                    <h6 class="alert-heading"><i class="fas fa-times me-2"></i> Withdrawn</h6>
+                    <p class="mb-0">This request was withdrawn on @Model.WithdrawnAt.Value.ToString("MMMM dd, yyyy HH:mm")</p>
+                </div>
+            }
+
+            @if (Model.Status == "CancelRequested" && Model.CancellationRequestedAt.HasValue)
+            {
+                <div class="alert alert-info" role="alert">
+                    <h6 class="alert-heading"><i class="fas fa-clock me-2"></i> Cancellation Pending Approval</h6>
+                    <p class="mb-2">This request cancellation is awaiting approval from your manager.</p>
+                    <p class="mb-0">Requested on: @Model.CancellationRequestedAt.Value.ToString("MMMM dd, yyyy HH:mm")</p>
+                    @if (!string.IsNullOrEmpty(Model.CancellationReason))
+                    {
+                        <p class="mb-0 mt-2"><strong>Reason:</strong> @Model.CancellationReason</p>
+                    }
+                </div>
+            }
+
+            @if (Model.Status == "Approved" && Model.ApprovedAt.HasValue)
+            {
+                <div class="alert alert-success" role="alert">
+                    <h6 class="alert-heading"><i class="fas fa-check-circle me-2"></i> Approved</h6>
+                    <p class="mb-0">This request was approved on @Model.ApprovedAt.Value.ToString("MMMM dd, yyyy HH:mm")</p>
+                    @if (!string.IsNullOrEmpty(Model.ApprovedByName))
+                    {
+                        <p class="mb-0 small">Approved by: <strong>@Model.ApprovedByName</strong></p>
+                    }
+                </div>
+            }
+
+            @if (Model.Status == "Pending")
+            {
+                <div class="alert alert-info" role="alert">
+                    <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i> Pending Review</h6>
+                    <p class="mb-0">Your request is currently awaiting approval from the administrator.</p>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card mb-3">
+                <h5 class="mb-3">Summary</h5>
+                <div class="mb-3">
+                    <p class="text-muted small">Request ID</p>
+                    <p class="h6 mb-0">#@Model.RequestId</p>
+                </div>
+                <div class="mb-3">
+                    <p class="text-muted small">Created Date</p>
+                    <p class="h6 mb-0">@Model.CreatedAt.ToString("dd MMM yyyy")</p>
+                </div>
+                <div class="mb-3">
+                    <p class="text-muted small">Total Items</p>
+                    <p class="h6 mb-0">@Model.Items.Count</p>
+                </div>
+                <hr />
+                <div class="mb-3">
+                    <p class="text-muted small">Total Amount</p>
+                    <p class="h4 text-primary mb-0">@Model.TotalAmount?.ToString("N2")</p>
+                </div>
+                <div class="mb-3">
+                    <p class="text-muted small">Status</p>
+                    <p class="h6 mb-0">@Model.Status</p>
+                </div>
+                @if (Model.ApprovedAt.HasValue)
+                {
+                    <div class="mb-3">
+                        <p class="text-muted small">Approved Date</p>
+                        <p class="h6 mb-0">@Model.ApprovedAt.Value.ToString("dd MMM yyyy")</p>
+                    </div>
+                }
+            </div>
+
+            <div class="stat-card">
+                <h6 class="mb-3">Actions</h6>
+                @if (Model.Status == "Pending")
+                {
+                    <form method="post" action="@Url.Action("WithdrawRequest", "Employee")" style="display: inline;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="requestId" value="@Model.RequestId" />
+                        <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Are you sure you want to withdraw this request?')">
+                            <i class="fas fa-times me-1"></i> Withdraw Request
+                        </button>
+                    </form>
+                }
+                @if (Model.Status == "Approved")
+                {
+                    <a href="@Url.Action("RequestCancellation", "Employee", new { requestId = Model.RequestId })" class="btn btn-warning w-100">
+                        <i class="fas fa-times me-1"></i> Request Cancellation
+                    </a>
+                }
+                @if (Model.Status != "Pending" && Model.Status != "Approved")
+                {
+                    <p class="text-muted small">No actions available for this request</p>
+                }
+
+                <a href="@Url.Action("Requests", "Employee")" class="btn btn-secondary w-100 mt-2">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Requests
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

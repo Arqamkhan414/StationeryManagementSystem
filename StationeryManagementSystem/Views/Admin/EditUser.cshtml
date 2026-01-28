@@ -1,0 +1,74 @@
+@model StationeryManagementSystem.Models.ViewModels.EditUserViewModel
+
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Edit User - @Model.Name (@Model.EmployeeNo)</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.IsCurrentUser)
+                    {
+                        <div class="alert alert-warning" role="alert">
+                            <strong>Note:</strong> You are viewing your own account. You cannot modify your own role or status.
+                        </div>
+                    }
+
+                    <form method="post" action="@Url.Action("UpdateUserRole", "Admin")">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="employeeNo" value="@Model.EmployeeNo" />
+
+                        <div class="mb-3">
+                            <label for="employeeNo" class="form-label">Employee Number</label>
+                            <input type="text" class="form-control" id="employeeNo" value="@Model.EmployeeNo" disabled />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="name" value="@Model.Name" disabled />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" value="@Model.Email" disabled />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="role" class="form-label">Role</label>
+                            <select class="form-control" id="role" name="newRole" @(Model.IsCurrentUser ? "disabled" : "")>
+                                <option value="Employee" selected="@(Model.Role == "Employee")">Employee</option>
+                                <option value="Manager" selected="@(Model.Role == "Manager")">Manager</option>
+                                <option value="Admin" selected="@(Model.Role == "Admin")">Admin</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <input type="text" class="form-control" id="status" value="@(Model.IsActive ? "Active" : "Inactive")" disabled />
+                            @if (!Model.IsCurrentUser)
+                            {
+                                <small class="form-text text-muted">
+                                    Use the Users list to enable/disable this account.
+                                </small>
+                            }
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="@Url.Action("Users", "Admin")" class="btn btn-secondary">Cancel</a>
+                            @if (!Model.IsCurrentUser)
+                            {
+                                <button type="submit" class="btn btn-primary">Update Role</button>
+                            }
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
